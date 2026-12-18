@@ -41,6 +41,7 @@ it printed. Details and host requirements: "Remote E2E hosts" in the README of
 |---|---|
 | `-p`, `--php=VERSION` | Use this runner PHP instead of `PHP_VERSION` from `docker/matrix.env` |
 | `--matrix` | Run once per version in `PHP_MATRIX`, then report which ones failed |
+| `--parallel=N` | With `--matrix`, run up to N versions at the same time, each in a slot of its own. Needs a remote host |
 | `-f`, `--filter=NAME` | Passed to PHPUnit as `--filter` |
 | `--keep-containers` | Leave the stack up afterwards; then iterate with `vendor/bin/phpunit -c phpunit-integration.xml --filter …` |
 | `--no-tests` | Provision the stack and stop (it stays up) |

@@ -18,6 +18,8 @@
 # Usage:  ./run.sh [options] [-- <extra PHPUnit args>]
 #   -p, --php=VERSION      Override PHP_VERSION, the runner (e.g. 7.4, 8.1, 8.5, 8.6)
 #       --matrix           Run every runner version in PHP_MATRIX, then exit
+#       --parallel=N        With --matrix, run up to N versions at the same time, each in a slot of
+#                          its own. Needs a remote host; see README.md "Remote host".
 #   -f, --filter=NAME      Passed through to PHPUnit as --filter
 #       --down             Tear everything down and exit
 #       --no-tests         Provision the stack but do not run the suite (the stack stays up)
@@ -69,6 +71,25 @@ E2E_HARNESS_DIR="${SCRIPT_DIR}"
 E2E_VERSION_FLAGS=("--php|-p=" "--matrix")
 E2E_REQUIRE=(phpunit)
 
+# The version matrix, for a run which runs its entries at the same time (--parallel): the entries are the
+# arguments which select them. The matrix file is read here as well as below: the client needs the entries
+# before the run starts, and the run itself reads them from the same file.
+E2E_MATRIX_FILE="${SCRIPT_DIR}/matrix.env"
+[ -f "${E2E_MATRIX_FILE}" ] || die "${E2E_MATRIX_FILE} not found."
+# The list is read in a subshell: the matrix file's variables must not leak into this run.
+E2E_MATRIX_ARGS=()
+while IFS= read -r entry; do
+	[ -n "${entry}" ] || continue
+	E2E_MATRIX_ARGS+=("${entry}")
+done < <(
+	(
+		. "${E2E_MATRIX_FILE}"
+		for pver in ${PHP_MATRIX:-}; do
+			echo "--php=${pver}"
+		done
+	)
+)
+
 e2e_remote "${BASH_SOURCE[0]}" "$@"
 
 cd "${SCRIPT_DIR}"
@@ -97,8 +118,8 @@ while [ $# -gt 0 ]; do
 		--down)            ONLY_DOWN=1; shift;;
 		--no-tests)        RUN_TESTS=0; shift;;
 		--keep-containers) KEEP_CONTAINERS=1; shift;;
-		--host|--slot)     shift 2;;   # read by e2e_remote above
-		--host=*|--slot=*) shift;;
+		--host|--slot|--parallel) shift 2;;   # read by e2e_remote above
+		--host=*|--slot=*|--parallel=*) shift;;
 		-h|--help)         sed -n '2,/^#   -h, --help/p' "${SCRIPT_PATH}" | sed 's/^# \{0,1\}//'; exit 0;;
 		--)                shift; while [ $# -gt 0 ]; do PHPUNIT_ARGS+=("$1"); shift; done;;
 		*)                 die "Unknown option: $1 (use --help)";;
