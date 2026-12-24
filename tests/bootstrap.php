@@ -29,8 +29,11 @@ if (!is_file($srcDir . '/PHPFinder.php'))
 }
 
 $prefixes = [
-	'Akeeba\\PHPFinder\\Tests\\' => __DIR__,
-	'Akeeba\\PHPFinder\\'        => realpath($srcDir),
+	'Akeeba\\PHPFinder\\Tests\\Integration\\' => __DIR__ . '/integration',
+	'Akeeba\\PHPFinder\\Tests\\Support\\'     => __DIR__ . '/support',
+	'Akeeba\\PHPFinder\\Tests\\Unit\\'        => __DIR__ . '/unit',
+	'Akeeba\\PHPFinder\\Tests\\Windows\\'     => __DIR__ . '/windows',
+	'Akeeba\\PHPFinder\\'                     => realpath($srcDir),
 ];
 
 spl_autoload_register(

@@ -1,4 +1,4 @@
-# The last check of `pfvm.sh build`, before the snapshot: the VM is what tests/Windows/guest/provision.ps1 and the
+# The last check of `pfvm.sh build`, before the snapshot: the VM is what tests/windows/guest/provision.ps1 and the
 # suite expect. D: is free (provision.ps1 attaches a VHD there), E: is the empty CD drive (the suite's drive list is
 # C:, D:, E:), C:\php is PHP 8.4, and automatic updates are off. Prints PFVM-OK as its last line when it holds.
 $ErrorActionPreference = 'Stop'

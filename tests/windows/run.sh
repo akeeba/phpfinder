@@ -15,7 +15,7 @@
 #   4. Run phpunit -c phpunit-windows.xml once per runner (every PHP version, then IIS on the IIS VM).
 #   5. Stop the VM, on every exit path.
 #
-# Usage:  tests/Windows/run.sh --host=HOST [options] [-- <extra PHPUnit args>]
+# Usage:  tests/windows/run.sh --host=HOST [options] [-- <extra PHPUnit args>]
 #       --host=HOST        The KVM host: an SSH host with KVM (or `local` on such a Linux machine). Default: the
 #                          WINDOWS_KVM_HOST environment variable; there is no other default.
 #       --vm=VM            The Windows VM: iis (default: Windows Server 2022 with WMIC and IIS, ../buildfiles/vm/iis),

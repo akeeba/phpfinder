@@ -3,11 +3,11 @@
 	Integration suite: PHPUnit on the host, PHPFinder running inside a throwaway Docker container which
 	holds several real PHP CLIs. It needs a provisioned stack, so run it through
 
-		tests/Integration/docker/run.sh        (or: composer test:integration)
+		tests/integration/docker/run.sh        (or: composer test:integration)
 
-	See tests/Integration/README.md. Limited to what PHPUnit 8.5 knows, for the same reason as phpunit.xml.
+	See tests/integration/README.md. Limited to what PHPUnit 8.5 knows, for the same reason as phpunit.xml.
 -->
-<phpunit bootstrap="tests/Integration/bootstrap.php"
+<phpunit bootstrap="tests/integration/bootstrap.php"
          colors="true"
          cacheResult="false"
          failOnWarning="true"
@@ -18,7 +18,7 @@
 	</php>
 	<testsuites>
 		<testsuite name="integration">
-			<directory>tests/Integration/Tests</directory>
+			<directory>tests/integration/Tests</directory>
 		</testsuite>
 	</testsuites>
 </phpunit>

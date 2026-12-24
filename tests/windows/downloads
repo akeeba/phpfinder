@@ -1,4 +1,4 @@
-# What tests/Windows/guest/provision.ps1 downloads INSIDE the Windows guest on every run (the VM is restored to a clean
+# What tests/windows/guest/provision.ps1 downloads INSIDE the Windows guest on every run (the VM is restored to a clean
 # snapshot on every start, so nothing can be cached there), pinned by the SHA-256 of the bytes actually downloaded.
 #
 # One file per line: <file name> <sha256> <url> [<fallback url>…]. The guest checks every hash with Get-FileHash and

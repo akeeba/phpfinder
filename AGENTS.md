@@ -10,7 +10,7 @@
 Run everything with `composer test` (or `phing test`, which delegates to it): the unit suite, then the
 Docker integration suite. Both work on a fresh checkout, given a global `phpunit`.
 
-- **Unit** (`composer test:unit`, `phpunit.xml`, `tests/Unit/`): in-process, against fake PHP binaries
+- **Unit** (`composer test:unit`, `phpunit.xml`, `tests/unit/`): in-process, against fake PHP binaries
   (shell scripts printing `PHP x.y.z (cli)`) and fake `whereis` / `update-alternatives` / `brew` in a
   temporary directory put first in the `PATH`. Windows' tools (`where`, `wmic`, `fsutil`, PowerShell) run by their
   full paths in the Windows directory, never from the `PATH`: their fakes go in a fake one (`windowsTool()`), which
@@ -20,29 +20,29 @@ Docker integration suite. Both work on a fresh checkout, given a global `phpunit
   made does not (and logs it if it ever runs, `notProgramRuns()`), and any other file, e.g. one a test writes by hand,
   gets the real header check (`isPeImage()`), so it is refused unless it has a real PE header. Private candidate builders
   are called through a bound closure. No Docker.
-- **Integration** (`composer test:integration` = `tests/Integration/docker/run.sh`,
-  `phpunit-integration.xml`, `tests/Integration/`): PHPUnit on the host drives the library inside a
+- **Integration** (`composer test:integration` = `tests/integration/docker/run.sh`,
+  `phpunit-integration.xml`, `tests/integration/`): PHPUnit on the host drives the library inside a
   throwaway container on the shared `akeeba-e2e/php` image, which holds several real PHP CLIs at the
   paths each search strategy looks in. Needs Docker and `../buildfiles`. `run.sh --matrix` runs every
-  runner PHP version in `tests/Integration/docker/matrix.env`; `tests/Integration/README.md` explains the
+  runner PHP version in `tests/integration/docker/matrix.env`; `tests/integration/README.md` explains the
   matrix, the fixtures and the options.
-- **Windows** (`composer test:windows` = `tests/Windows/run.sh`, `phpunit-windows.xml`, `tests/Windows/`): **opt-in,
+- **Windows** (`composer test:windows` = `tests/windows/run.sh`, `phpunit-windows.xml`, `tests/windows/`): **opt-in,
   never part of `composer test` / `phing test`.** PHPUnit on the host drives the library on a real Windows Server 2022:
   the shared IIS test VM of `../buildfiles/vm/iis`, under QEMU/KVM on a Linux KVM host. Give the host with
   `--host=<ssh host>` or `WINDOWS_KVM_HOST` (no default). The guest downloads the pinned PHP builds in
-  `tests/Windows/downloads` and runs the suite under each (8.1 to 8.6, 32-bit 8.4 under WoW64, and 8.4 with `cmd.exe`'s delayed expansion
+  `tests/windows/downloads` and runs the suite under each (8.1 to 8.6, 32-bit 8.4 under WoW64, and 8.4 with `cmd.exe`'s delayed expansion
   on) and under IIS (with the 64-bit PHP 8.4, and the 32-bit one). Only one run can use the VM at a time: `run.sh` refuses a running VM and stops the one it started on every exit
   path. Never `build --force` or `destroy` the VM, and never change `../buildfiles` from this project.
-  `tests/Windows/README.md` explains the fixtures, the options and what the real Windows tools print.
-- **Windows without WMIC** (`tests/Windows/run.sh --vm=server2025` or `--vm=win11`): **opt-in too.** The same suite, on
-  the CLI runners only, on this project's own VMs (`tests/Windows/vm/pfvm.sh`, modelled on `../buildfiles/vm/iis`):
+  `tests/windows/README.md` explains the fixtures, the options and what the real Windows tools print.
+- **Windows without WMIC** (`tests/windows/run.sh --vm=server2025` or `--vm=win11`): **opt-in too.** The same suite, on
+  the CLI runners only, on this project's own VMs (`tests/windows/vm/pfvm.sh`, modelled on `../buildfiles/vm/iis`):
   Windows Server 2025 Standard (Server Core) and Windows 11 Enterprise, evaluation editions, with Microsoft's WMIC
   Feature on Demand removed, and no IIS. The first run builds the VM on the KVM host (Windows 11 needs `swtpm` and
   OVMF with Secure Boot there; 4 CPUs and 8 GB of memory while one runs, about 11 GB (Server) and 20 GB (Windows 11)
   of disk with the snapshot, 11 GB of cached ISOs); `pfvm.sh` rebuilds it when its evaluation licence (180 days for
   Server, 90 for Windows 11) is about to expire. They may be rebuilt (`pfvm.sh --os=… build --force`) when their
   tooling changes.
-  `FactsTest::WMIC` records what each VM's WMIC is; `tests/Windows/README.md`, "The VMs without WMIC", the rest.
+  `FactsTest::WMIC` records what each VM's WMIC is; `tests/windows/README.md`, "The VMs without WMIC", the rest.
 - PHPUnit is the **global** `phpunit`: never add `phpunit/phpunit` to `composer.json`. `config.platform.php` is
   `8.1.999` (the minimum supported series, as in the other projects), and `composer.lock` is tracked but holds no
   packages. The test code must run on every PHPUnit from 10.5 to 12: no data-provider annotations or attributes,
@@ -52,7 +52,7 @@ Docker integration suite. Both work on a fresh checkout, given a global `phpunit
 - `tests/bootstrap.php` honours `PHPFINDER_SRC`, to run the suite against another copy of `src/`, e.g.
   one exported with `git show <rev>:src/…` to show a regression test failing on the code before a fix.
 - **Known bugs** in `src/` that are not fixed yet are tested through `expectKnownBug()`
-  (`tests/Support/KnownBug.php`): the assertions state the correct behaviour, the test is reported as
+  (`tests/support/KnownBug.php`): the assertions state the correct behaviour, the test is reported as
   incomplete while the bug exists, and fails once it is fixed so the wrapper gets removed. Never assert
   buggy behaviour as correct.
 - Nothing under `tests/`, nor `phpunit*.xml` or `build.xml`, may ship: they are `export-ignore` in

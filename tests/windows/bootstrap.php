@@ -17,9 +17,9 @@ require __DIR__ . '/../bootstrap.php';
 
 $host = getenv('PHPFINDER_WINDOWS_HOST');
 
-$howTo = "Run tests/Windows/run.sh --host=HOST [--vm=VM] (or `composer test:windows`, with WINDOWS_KVM_HOST set); it\n"
+$howTo = "Run tests/windows/run.sh --host=HOST [--vm=VM] (or `composer test:windows`, with WINDOWS_KVM_HOST set); it\n"
 	. "starts the VM, provisions it, runs this suite once per runner and stops the VM. To iterate, keep it up with:\n\n"
-	. "    tests/Windows/run.sh --host=HOST --vm=VM --keep-vm\n"
+	. "    tests/windows/run.sh --host=HOST --vm=VM --keep-vm\n"
 	. "    PHPFINDER_WINDOWS_HOST=HOST PHPFINDER_WINDOWS_VM=VM PHPFINDER_WINDOWS_RUNNER=8.5 phpunit -c phpunit-windows.xml --filter SomeTest\n";
 
 if (empty($host))

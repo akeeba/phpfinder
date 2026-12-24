@@ -197,7 +197,7 @@ final class StrategiesTest extends TestCase
 	public function testWhereKeepsOnlyExeFiles(): void
 	{
 		// Windows' `where $PATH:php` lists every file named php with an extension in PATHEXT, and php itself: php.bat,
-		// php.cmd, an extensionless php (as on Windows Server 2022, see FactsTest in tests/Windows). Only php.exe, in
+		// php.cmd, an extensionless php (as on Windows Server 2022, see FactsTest in tests/windows). Only php.exe, in
 		// any case, is a PHP binary. Here every one is a fake PHP which the host can run, so a kept one would be found.
 		$bat  = $this->fakePhp('w/ext/php.bat', '5.9.1');
 		$cmd  = $this->fakePhp('w/ext/php.cmd', '5.9.2');

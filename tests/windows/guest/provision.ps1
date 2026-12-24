@@ -1,4 +1,4 @@
-# Provisions the Windows test VM for tests/Windows: runs IN THE GUEST, as Administrator, once per VM start (run.sh).
+# Provisions the Windows test VM for tests/windows: runs IN THE GUEST, as Administrator, once per VM start (run.sh).
 #
 # Expects C:\pf\downloads (the pin list) and C:\pf\src, C:\pf\probe.php, C:\pf\relay.php, C:\pf\iis-probe.php.
 # Prints PF-PROVISION-OK as its last line when everything worked; anything else is a failure.
@@ -10,7 +10,7 @@
 #   4. Copies real PHP builds to every location a search strategy looks in (the fixtures, see README.md), and checks
 #      that each one runs and reports the version it should.
 #   5. Makes IIS run the probe, with the 64-bit and with the 32-bit PHP 8.4; not with -NoIis, for the VMs without IIS
-#      (tests/Windows/vm), which have everything else this script needs: C:\php (PHP 8.4) and the 32-bit subsystem.
+#      (tests/windows/vm), which have everything else this script needs: C:\php (PHP 8.4) and the 32-bit subsystem.
 param([switch]$NoIis)
 
 $ErrorActionPreference = 'Stop'
@@ -276,7 +276,7 @@ foreach ($dir in "$pf\planted", "$pf\planted-cmd") { & icacls $dir /grant 'Every
 # Let the suite hide wmic and fsutil for real (a Windows without wmic: Windows 11, Windows Server 2025 without it), by
 # renaming them (relay.php). They belong to TrustedInstaller; the VM's snapshot restores them on the next start. The
 # 32-bit copies in SysWOW64 too: that is what an x86 runner sees at C:\Windows\System32.
-# A Windows without WMIC (tests/Windows/vm) has fewer of them.
+# A Windows without WMIC (tests/windows/vm) has fewer of them.
 foreach ($tool in $wmic, $fsutil, ($wmic -replace '^System32', 'SysWOW64'), ($fsutil -replace '^System32', 'SysWOW64')) {
     $tool = "$env:windir\$tool"
     if (-not (Test-Path -LiteralPath $tool)) { "no $tool to take over"; continue }

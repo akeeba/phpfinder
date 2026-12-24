@@ -11,7 +11,7 @@
 # Windows 11 Enterprise evaluation, English (United States): 24H2, build 26100.1742 (September 2024). The evaluation
 # licence lasts 90 days.
 26100.1742.240906-0331.ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso 755a90d43e826a74b9e1932a34788b898e028272439b777e5593dee8d53622ae https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26100.1742.240906-0331.ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
-# PHP 8.4, non-thread-safe, x64, unpacked into C:\php: what tests/Windows/guest/provision.ps1 expects of a VM (the
+# PHP 8.4, non-thread-safe, x64, unpacked into C:\php: what tests/windows/guest/provision.ps1 expects of a VM (the
 # 8.4 runner and the C:\PHP fixture), as on the shared IIS VM (the same build as its pin). Superseded: archives/ first.
 php-8.4.27-1-nts-Win32-vs17-x64.zip dbae154a0a89791f36c3d48e68bae797878333e7d6cb5721e74617de59b63ab7 https://downloads.php.net/~windows/releases/archives/php-8.4.27-1-nts-Win32-vs17-x64.zip https://downloads.php.net/~windows/releases/php-8.4.27-1-nts-Win32-vs17-x64.zip
 # The Visual C++ v14 redistributable from Visual Studio 2026, x64, which PHP needs: the same pin as ../downloads.

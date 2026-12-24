@@ -17,17 +17,17 @@ PHP CLIs, each placed where one of PHPFinder's search strategies looks. Every te
 
 ```bash
 composer test:integration                  # the day-to-day runner (PHP 8.5)
-tests/Integration/docker/run.sh --matrix   # every runner version in docker/matrix.env
+tests/integration/docker/run.sh --matrix   # every runner version in docker/matrix.env
 composer test                              # unit suite, then this one
 ```
 
 ## Remote host
 
 The whole integration suite can run on another machine over SSH instead:
-`tests/Integration/docker/run.sh --host=HOST`, the `E2E_DOCKER_HOST` environment variable, or `e2e.docker.host` in your
+`tests/integration/docker/run.sh --host=HOST`, the `E2E_DOCKER_HOST` environment variable, or `e2e.docker.host` in your
 `build.properties`. `--host=local` forces this machine. `composer test`, `composer test:integration` and `phing test`
 honour all but the flag; the unit suite still runs here. This does not apply to the Windows suite, whose `--host` names
-its KVM host (see `tests/Windows/README.md`).
+its KVM host (see `tests/windows/README.md`).
 
 Every run on the host gets its own slot (staging tree and Compose project), so any number can run at once, also from Git
 worktrees. The host needs a global PHPUnit besides the usual tools. A kept stack (`--keep-containers`, `--no-tests`)
@@ -108,6 +108,6 @@ A single-version run proves less than it looks, so use `--matrix` before a relea
 ## Known bugs
 
 Tests for bugs in `src/` which are not fixed yet assert the **correct** behaviour through
-`expectKnownBug()` (`tests/Support/KnownBug.php`). While the bug exists they are reported as *incomplete*,
+`expectKnownBug()` (`tests/support/KnownBug.php`). While the bug exists they are reported as *incomplete*,
 with the diagnosis. When it is fixed they fail with "This known bug appears to be fixed", so the wrapper
 is removed and the test guards the fix from then on.

@@ -10,7 +10,7 @@ CLIs. Every test asks `guest/probe.php`, in the guest, to run the
 library with a given configuration, version, `PATH` and environment, and asserts on what it returns, including any PHP
 warning or deprecation it raised, and anything it printed on STDERR.
 
-The Docker integration suite (`tests/Integration`) cannot do this: it runs Linux. The unit suite simulates Windows on
+The Docker integration suite (`tests/integration`) cannot do this: it runs Linux. The unit suite simulates Windows on
 whatever the host runs, with shell-script fakes of `where`, `wmic` and `fsutil`; this suite is where those fakes' formats
 and the Windows code paths are checked against the real thing.
 
@@ -27,11 +27,11 @@ and the Windows code paths are checked against the real thing.
 ## Quick start
 
 ```bash
-tests/Windows/run.sh --host=<ssh host>             # every runner: PHP 8.1 … 8.6, 32-bit 8.4, -dx, then IIS (64, 32-bit)
+tests/windows/run.sh --host=<ssh host>             # every runner: PHP 8.1 … 8.6, 32-bit 8.4, -dx, then IIS (64, 32-bit)
 WINDOWS_KVM_HOST=<ssh host> composer test:windows  # the same
-tests/Windows/run.sh --host=<ssh host> --runner=8.1,iis --filter DrivesTest
-tests/Windows/run.sh --host=<ssh host> --vm=server2025   # every CLI runner on Windows Server 2025 without WMIC
-tests/Windows/run.sh --host=<ssh host> --vm=win11        # every CLI runner on Windows 11 without WMIC
+tests/windows/run.sh --host=<ssh host> --runner=8.1,iis --filter DrivesTest
+tests/windows/run.sh --host=<ssh host> --vm=server2025   # every CLI runner on Windows Server 2025 without WMIC
+tests/windows/run.sh --host=<ssh host> --vm=win11        # every CLI runner on Windows 11 without WMIC
 ```
 
 There is no default host: without `--host` or `WINDOWS_KVM_HOST`, `run.sh` stops with its usage.
@@ -270,7 +270,7 @@ connection.
 ## Known bugs
 
 Tests for bugs in `src/` which are not fixed yet assert the **correct** behaviour through `expectKnownBug()`
-(`tests/Support/KnownBug.php`), as in the other suites.
+(`tests/support/KnownBug.php`), as in the other suites.
 
 ## The VMs without WMIC
 

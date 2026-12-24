@@ -13,7 +13,7 @@ use Akeeba\PHPFinder\Tests\Windows\AbstractWindowsTestCase;
 
 /**
  * What the Windows tools PHPFinder runs really print, byte for byte, as PHP's exec() sees it. The unit suite's
- * fakes (tests/Unit/StrategiesTest.php) imitate these formats; if Windows changes them, these tests say so first.
+ * fakes (tests/unit/StrategiesTest.php) imitate these formats; if Windows changes them, these tests say so first.
  */
 final class FactsTest extends AbstractWindowsTestCase
 {

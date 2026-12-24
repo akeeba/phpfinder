@@ -1,4 +1,4 @@
-# The Visual C++ runtime and PHP 8.4 in C:\php, on a PHPFinder test VM without WMIC: what tests/Windows/guest/provision.ps1
+# The Visual C++ runtime and PHP 8.4 in C:\php, on a PHPFinder test VM without WMIC: what tests/windows/guest/provision.ps1
 # expects of a VM besides IIS. Run by `pfvm.sh build`, once, as Administrator. Also turns Windows Update's automatic
 # updates off (again: the answer file did it first) and makes sure the 32-bit subsystem (WoW64) is there, which the
 # suite's 32-bit runners need. Prints what it found, and PFVM-OK as its last line when everything worked.

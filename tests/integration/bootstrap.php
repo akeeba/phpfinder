@@ -24,9 +24,9 @@ if ($probe['status'] !== 0)
 	fwrite(
 		STDERR,
 		"\nThe PHPFinder integration stack is not running, or not provisioned.\n"
-		. "Run tests/Integration/docker/run.sh (or `composer test:integration`); it provisions the stack, runs\n"
+		. "Run tests/integration/docker/run.sh (or `composer test:integration`); it provisions the stack, runs\n"
 		. "this suite and tears the stack down. To iterate, keep it up with:\n\n"
-		. "    tests/Integration/docker/run.sh --keep-containers\n"
+		. "    tests/integration/docker/run.sh --keep-containers\n"
 		. "    phpunit -c phpunit-integration.xml --filter SomeTest\n\n"
 		. trim($probe['output']) . "\n"
 	);
