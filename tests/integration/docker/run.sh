@@ -92,6 +92,28 @@ done < <(
 
 e2e_remote "${BASH_SOURCE[0]}" "$@"
 
+# ---------------------------------------------------------------------------
+# Test run records: which tests ran, on which commit, and their results, in tests/integration/reports. See "Test run
+# records" in ../buildfiles/README.md. On a remote host the commit is the one of the machine which launched the run.
+# ---------------------------------------------------------------------------
+RECORD_SH="$(dirname "${E2E_REMOTE_SH}")/../../testing/record.sh"
+# shellcheck source=/dev/null
+[ ! -f "${RECORD_SH}" ] || . "${RECORD_SH}"
+
+# No buildfiles, or one from before record_abort: the tests still run.
+if ! declare -F record_abort >/dev/null; then
+	echo "WARNING: this test run is NOT recorded. Update the akeeba/buildfiles checkout next to this repository." >&2
+	record_begin() { :; }
+	record_args() { :; }
+	record_plan() { :; }
+	record_suite() { RECORD_JUNIT="$(mktemp)"; }
+	record_end() { rm -f "${RECORD_JUNIT:-}"; RECORD_JUNIT=""; }
+	record_abort() { record_end; }
+fi
+
+record_begin "${REPO_ROOT}"
+record_args "$@"
+
 cd "${SCRIPT_DIR}"
 
 command -v docker >/dev/null 2>&1 || die "Docker is not installed or not on PATH."
@@ -241,6 +263,9 @@ on_exit() {
 
 	trap - EXIT INT TERM
 
+	# The suite which was cut short, or never got its turn
+	record_abort
+
 	if [ "${KEEP_CONTAINERS}" -eq 1 ] || [ "${RUN_TESTS}" -eq 0 ]; then
 		exit "${status}"
 	fi
@@ -318,7 +343,7 @@ phpunit_bin() {
 run_tests() {
 	[ "${RUN_TESTS}" -eq 1 ] || { warn "Skipping tests (--no-tests). The stack stays up."; return 0; }
 
-	local phpunit major
+	local phpunit major exact status=0
 	local -a display=()
 	phpunit="$(phpunit_bin)"
 
@@ -332,9 +357,16 @@ run_tests() {
 	fi
 
 	log "Running the integration suite (runner PHP ${PHP_VERSION})"
+	# The exact version, for the test run record
+	exact="$(DC exec -T php php -r 'echo PHP_VERSION;' </dev/null 2>/dev/null)" || exact=""
+	RECORD_FACTS=("php=${exact:-${PHP_VERSION}}")
+	record_suite integration
 	( cd "${REPO_ROOT}" && \
 		PHPFINDER_E2E_COMPOSE_FILE="${COMPOSE_FILE}" PHPFINDER_E2E_RUNNER="${RUNNER_MINOR}" \
-		"${phpunit}" -c phpunit-integration.xml "${display[@]}" ${PHPUNIT_ARGS[@]+"${PHPUNIT_ARGS[@]}"} )
+		"${phpunit}" -c phpunit-integration.xml "${display[@]}" ${PHPUNIT_ARGS[@]+"${PHPUNIT_ARGS[@]}"} --log-junit "${RECORD_JUNIT}" ) || status=$?
+	record_end "${status}"
+
+	return "${status}"
 }
 
 # ---------------------------------------------------------------------------
@@ -342,6 +374,8 @@ run_tests() {
 # ---------------------------------------------------------------------------
 log "PHPFinder integration harness — runner PHP ${PHP_VERSION}"
 check_versions
+RECORD_FACTS=("php=${PHP_VERSION}")
+[ "${RUN_TESTS}" -eq 0 ] || record_plan integration
 scrub
 ensure_images
 harvest

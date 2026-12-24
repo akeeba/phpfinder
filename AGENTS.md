@@ -43,6 +43,9 @@ Docker integration suite. Both work on a fresh checkout, given a global `phpunit
   Server, 90 for Windows 11) is about to expire. They may be rebuilt (`pfvm.sh --os=… build --force`) when their
   tooling changes.
   `FactsTest::WMIC` records what each VM's WMIC is; `tests/windows/README.md`, "The VMs without WMIC", the rest.
+- Every run through `composer test*`, `phing test` or a `run.sh` leaves one JSON file per suite, and per Windows runner, in
+  `tests/integration/reports/`, which Git ignores: the commit, the versions, and each test's result. A raw `phpunit` call
+  records nothing. See "Test run records" in `../buildfiles/README.md`.
 - PHPUnit is the **global** `phpunit`: never add `phpunit/phpunit` to `composer.json`. `config.platform.php` is
   `8.1.999` (the minimum supported series, as in the other projects), and `composer.lock` is tracked but holds no
   packages. The test code must run on every PHPUnit from 10.5 to 12: no data-provider annotations or attributes,

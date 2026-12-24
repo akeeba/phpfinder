@@ -57,6 +57,30 @@ die()  { printf "${C_R}ERROR:${C_0} %s\n" "$*" >&2; exit 1; }
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "${SCRIPT_PATH}"; }
 
 # ---------------------------------------------------------------------------
+# Test run records: which tests ran, on which commit, and their results, in tests/integration/reports. See "Test run
+# records" in ../buildfiles/README.md.
+# ---------------------------------------------------------------------------
+RECORD_SH="${REPO_ROOT}/../buildfiles/testing/record.sh"
+# A linked worktree has no ../buildfiles of its own: use the one next to the main repository.
+[ -f "${RECORD_SH}" ] || RECORD_SH="$(dirname "$(git -C "${REPO_ROOT}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")/../buildfiles/testing/record.sh"
+# shellcheck source=/dev/null
+[ ! -f "${RECORD_SH}" ] || . "${RECORD_SH}"
+
+# No buildfiles, or one from before record_abort: the tests still run.
+if ! declare -F record_abort >/dev/null; then
+	echo "WARNING: this test run is NOT recorded. Update the akeeba/buildfiles checkout next to this repository." >&2
+	record_begin() { :; }
+	record_args() { :; }
+	record_plan() { :; }
+	record_suite() { RECORD_JUNIT="$(mktemp)"; }
+	record_end() { rm -f "${RECORD_JUNIT:-}"; RECORD_JUNIT=""; }
+	record_abort() { record_end; }
+fi
+
+record_begin "${REPO_ROOT}"
+record_args "$@"
+
+# ---------------------------------------------------------------------------
 # Arguments
 # ---------------------------------------------------------------------------
 KVM_HOST="${WINDOWS_KVM_HOST:-}"
@@ -118,6 +142,9 @@ SRC_DIR="$(cd "${SRC_DIR}" && pwd)" || die "--src: no such directory"
 [ -f "${SRC_DIR}/PHPFinder.php" ] && [ -f "${SRC_DIR}/Configuration.php" ] \
 	|| die "${SRC_DIR} has no PHPFinder.php and Configuration.php"
 
+# With --src it is not the code of the commit which is tested.
+[ "${SRC_DIR}" = "${REPO_ROOT}/src" ] || RECORD_DIRTY=1
+
 VM() { "${VM_CMD[@]}" --host="${KVM_HOST}" "$@"; }
 
 vm_running() { VM status | grep -qx 'running=yes'; }
@@ -160,6 +187,9 @@ on_exit() {
 	# exits with the trap's own status. A run which did not reach finish() has failed.
 	[ "${status}" -ne 0 ] || [ "${FINISHED}" -eq 1 ] || status=1
 
+	# The suite which was cut short, or never got its turn
+	record_abort
+
 	if [ "${VM_UP}" -eq 1 ] && [ "${KEEP_VM}" -eq 0 ]; then
 		vm_down
 	fi
@@ -179,6 +209,10 @@ start_vm() {
 	if vm_running; then
 		die "The ${VM_NAME} Windows VM on ${KVM_HOST} is already running: another run is using it. If it is one of yours (--keep-vm), stop it with: ${SCRIPT_PATH} --host=${KVM_HOST} --vm=${VM_NAME} --down"
 	fi
+
+	# From here on, a run which does not get to its tests is recorded as incomplete.
+	RECORD_FACTS=("windows=${VM_NAME}")
+	record_plan windows
 
 	log "Starting the ${VM_NAME} Windows VM on ${KVM_HOST}"
 	# Set first, so that on_exit() stops a VM which started but did not answer.
@@ -215,7 +249,7 @@ phpunit_bin() {
 }
 
 run_suite() {
-	local runner=$1 phpunit major
+	local runner=$1 phpunit major php="8.4" status=0
 	local -a display=()
 
 	phpunit="$(phpunit_bin)"
@@ -227,10 +261,20 @@ run_suite() {
 	fi
 
 	log "Running the Windows suite (runner: ${runner})"
+	# IIS runs PHP 8.4. A 32-bit runner is <X.Y>-x86, the one with delayed expansion <X.Y>-dx.
+	case "${runner}" in
+		iis*) ;;
+		*) php="${runner%%-*}";;
+	esac
+	RECORD_FACTS=("php=${php}" "windows=${VM_NAME}" "runner=${runner}")
+	record_suite windows
 	( cd "${REPO_ROOT}" && \
 		PHPFINDER_WINDOWS_HOST="${KVM_HOST}" PHPFINDER_WINDOWS_RUNNER="${runner}" PHPFINDER_WINDOWS_VM="${VM_NAME}" \
 		PHPFINDER_WINDOWS_IISVM="${IISVM}" PHPFINDER_WINDOWS_PFVM="${PFVM}" \
-		"${phpunit}" -c phpunit-windows.xml "${display[@]}" ${PHPUNIT_ARGS[@]+"${PHPUNIT_ARGS[@]}"} )
+		"${phpunit}" -c phpunit-windows.xml "${display[@]}" ${PHPUNIT_ARGS[@]+"${PHPUNIT_ARGS[@]}"} --log-junit "${RECORD_JUNIT}" ) || status=$?
+	record_end "${status}"
+
+	return "${status}"
 }
 
 # ---------------------------------------------------------------------------

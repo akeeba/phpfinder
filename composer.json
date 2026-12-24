@@ -34,7 +34,7 @@
 			"@test:integration"
 		],
 		"test:unit": [
-			"phpunit -c phpunit.xml"
+			"bash tests/record.sh unit -- phpunit -c phpunit.xml"
 		],
 		"test:integration": [
 			"Composer\\Config::disableProcessTimeout",
