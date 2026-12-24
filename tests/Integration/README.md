@@ -63,7 +63,7 @@ binaries, every shared library they link against and **their own dynamic loader*
 container under test runs them as `<copy>/ld.so --library-path <copy>/lib <copy>/php -n`, through small
 wrapper scripts which `docker/provision.sh` installs at the paths listed in `fixture/fixtures.txt`. Using
 the binary's own loader and libraries makes it independent of the runner image's Debian release, so an
-8.4 built on Debian 13 runs fine in the 7.4 image (Debian 11). `-n` skips `php.ini`, because the runner's
+8.4 built on Debian 13 runs fine in an image built on an older Debian. `-n` skips `php.ini`, because the runner's
 `conf.d` loads extensions built for the runner's PHP.
 
 `<path> -v` therefore prints the real banner of a real PHP build, e.g. `PHP 8.4.27 (cli) (built: …)`, and
@@ -91,26 +91,19 @@ constants strategy.
 
 ## The version matrix, and why
 
-`composer.json` allows PHP `>=7.2.0 <8.7`. The runner versions (`PHP_MATRIX` in `docker/matrix.env`) are
+`composer.json` allows PHP `>=8.1 <8.7`. The runner versions (`PHP_MATRIX` in `docker/matrix.env`) are
 the PHP versions which **execute the library**:
 
-- **7.4**: the oldest PHP with a shared image. PHP 7 semantics matter here: `strpos()` with a `null` needle
-  never matches, which is how `getBestPath()` without a version used to return `NULL` on PHP 7.
-- **8.1**: the first PHP to deprecate `null` for internal string parameters, which the same code path
-  used to trigger.
+- **8.1**: the oldest supported, and the first PHP to deprecate `null` for internal string parameters, which
+  `getBestPath()` without a version used to trigger.
 - **8.5**: the day-to-day default (`PHP_VERSION`).
 - **8.6**: the newest PHP `composer.json` allows, and the newest stable PHP.
-
-**Not tested: PHP 7.2, 7.3 and 8.0.** `buildfiles/docker/e2e/versions` has no images for them. The
-library's `src/` is written for PHP 7.2, but nothing here runs it there. Adding one means adding the
-version to that file first (it changes the shared images for every project), then to `PHP_MATRIX`.
 
 The fixture versions (`DONOR_VERSIONS`: 8.2, 8.3, 8.4) are deliberately not runners: PHPFinder tries the
 generic name `php` first, so a runner of the same version would be found at `/usr/local/bin/php` before the
 fixture. `run.sh` refuses such a runner.
 
-A single-version run proves less than it looks: the PHP 7 and PHP 8.1+ behaviours above differ, so use
-`--matrix` before a release.
+A single-version run proves less than it looks, so use `--matrix` before a release.
 
 ## Known bugs
 

@@ -528,24 +528,8 @@ final class PHPFinder
 		$possiblePaths = array_merge($possiblePaths, $this->getWindowsProgramFilesPHPPaths($programFilesx86, $version));
 
 		// A directory => scan depth map: array_merge() already keeps one entry per directory. Scan the versioned
-		// directories (depth 0) first, and the directories of the same depth in the order they were listed. Not with
-		// asort(): it is not stable before PHP 8.0, so PHP 7 would scan the directories of the same depth in another
-		// order, e.g. C:\Program Files\PHP before C:\PHP.
-		$byDepth = [];
-
-		foreach ($possiblePaths as $path => $maxNesting)
-		{
-			$byDepth[$maxNesting][$path] = $maxNesting;
-		}
-
-		ksort($byDepth);
-
-		$possiblePaths = [];
-
-		foreach ($byDepth as $paths)
-		{
-			$possiblePaths = array_merge($possiblePaths, $paths);
-		}
+		// directories (depth 0) first, and the directories of the same depth in the order they were listed.
+		asort($possiblePaths);
 
 		$ret = [];
 
@@ -1438,8 +1422,8 @@ final class PHPFinder
 	 *
 	 * On Windows the binary is normally run without cmd.exe (see runVersionCommand()), and the command line is split
 	 * by the C runtime's rules, for which plain double quotes are enough. Through exec(), PHP runs commands with
-	 * `cmd.exe /c "<command>"` (PHP 7) or `cmd.exe /s /c "<command>"` (PHP 8), both of which strip the outer pair of
-	 * quotes and run the rest verbatim, so plain double quotes work there too, save for a %NAME% of a defined
+	 * `cmd.exe /s /c "<command>"`, which strips the outer pair of
+	 * quotes and runs the rest verbatim, so plain double quotes work there too, save for a %NAME% of a defined
 	 * environment variable, which cmd.exe expands, and a !NAME! when delayed expansion is on (runProgram() never runs a
 	 * path with a % or a ! through cmd.exe).
 	 * escapeshellarg() is not used because it turns the %, ! and "

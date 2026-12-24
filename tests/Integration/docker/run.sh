@@ -16,7 +16,7 @@
 #   6. Tear the stack down.
 #
 # Usage:  ./run.sh [options] [-- <extra PHPUnit args>]
-#   -p, --php=VERSION      Override PHP_VERSION, the runner (e.g. 7.4, 8.1, 8.5, 8.6)
+#   -p, --php=VERSION      Override PHP_VERSION, the runner (e.g. 8.1, 8.5, 8.6)
 #       --matrix           Run every runner version in PHP_MATRIX, then exit
 #       --parallel=N        With --matrix, run up to N versions at the same time, each in a slot of
 #                          its own. Needs a remote host; see README.md "Remote host".

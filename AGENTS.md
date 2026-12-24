@@ -3,7 +3,7 @@
 ## Development Setup
 
 - A focused 2-file library (`src/`). No packaging step and no CI/CD: Packagist installs it from the Git tag.
-- **PHP requirement:** >=7.2.0 <8.7 — do not use features unavailable in PHP 7.2 (no typed properties, no union types, no named arguments, no match expressions, no arrow functions, no null-safe operator)
+- **PHP requirement:** >=8.1 <8.7 — do not use features unavailable in PHP 8.1 (e.g. no readonly classes, no constants in traits, no typed class constants)
 
 ## Tests
 
@@ -30,8 +30,8 @@ Docker integration suite. Both work on a fresh checkout, given a global `phpunit
   never part of `composer test` / `phing test`.** PHPUnit on the host drives the library on a real Windows Server 2022:
   the shared IIS test VM of `../buildfiles/vm/iis`, under QEMU/KVM on a Linux KVM host. Give the host with
   `--host=<ssh host>` or `WINDOWS_KVM_HOST` (no default). The guest downloads the pinned PHP builds in
-  `tests/Windows/downloads` and runs the suite under each (7.2 to 8.6, 32-bit 7.2 and 8.4 under WoW64, and 7.2 and 8.4 with `cmd.exe`'s delayed
-  expansion on) and under IIS (with the 64-bit PHP 8.4, and the 32-bit one). Only one run can use the VM at a time: `run.sh` refuses a running VM and stops the one it started on every exit
+  `tests/Windows/downloads` and runs the suite under each (8.1 to 8.6, 32-bit 8.4 under WoW64, and 8.4 with `cmd.exe`'s delayed expansion
+  on) and under IIS (with the 64-bit PHP 8.4, and the 32-bit one). Only one run can use the VM at a time: `run.sh` refuses a running VM and stops the one it started on every exit
   path. Never `build --force` or `destroy` the VM, and never change `../buildfiles` from this project.
   `tests/Windows/README.md` explains the fixtures, the options and what the real Windows tools print.
 - **Windows without WMIC** (`tests/Windows/run.sh --vm=server2025` or `--vm=win11`): **opt-in too.** The same suite, on
@@ -44,8 +44,8 @@ Docker integration suite. Both work on a fresh checkout, given a global `phpunit
   tooling changes.
   `FactsTest::WMIC` records what each VM's WMIC is; `tests/Windows/README.md`, "The VMs without WMIC", the rest.
 - PHPUnit is the **global** `phpunit`: never add `phpunit/phpunit` to `composer.json`. `config.platform.php` is
-  `7.2.999` (the minimum supported series, as in the other projects), and `composer.lock` is tracked but holds no
-  packages. The test code must run on every PHPUnit from 8.5 to 12: no data-provider annotations or attributes,
+  `8.1.999` (the minimum supported series, as in the other projects), and `composer.lock` is tracked but holds no
+  packages. The test code must run on every PHPUnit from 10.5 to 12: no data-provider annotations or attributes,
   no assertions newer than 8.5 (e.g. no `assertFileDoesNotExist()`), and
   `phpunit*.xml` limited to what PHPUnit 8.5 knows. Pass extra PHPUnit arguments after `--`, e.g.
   `composer test:unit -- --filter Regression`.

@@ -27,9 +27,9 @@ and the Windows code paths are checked against the real thing.
 ## Quick start
 
 ```bash
-tests/Windows/run.sh --host=<ssh host>             # every runner: PHP 7.2 … 8.6, 32-bit 7.2 and 8.4, -dx, then IIS (64, 32-bit)
+tests/Windows/run.sh --host=<ssh host>             # every runner: PHP 8.1 … 8.6, 32-bit 8.4, -dx, then IIS (64, 32-bit)
 WINDOWS_KVM_HOST=<ssh host> composer test:windows  # the same
-tests/Windows/run.sh --host=<ssh host> --runner=7.2,iis --filter DrivesTest
+tests/Windows/run.sh --host=<ssh host> --runner=8.1,iis --filter DrivesTest
 tests/Windows/run.sh --host=<ssh host> --vm=server2025   # every CLI runner on Windows Server 2025 without WMIC
 tests/Windows/run.sh --host=<ssh host> --vm=win11        # every CLI runner on Windows 11 without WMIC
 ```
@@ -42,7 +42,7 @@ There is no default host: without `--host` or `WINDOWS_KVM_HOST`, `run.sh` stops
 |---|---|
 | `--host=HOST` | The KVM host (an SSH destination, or `local`). Default: `WINDOWS_KVM_HOST` |
 | `--vm=VM` | `iis` (the default: the shared IIS VM, Windows Server 2022), `server2025` or `win11` (the VMs without WMIC, and without IIS). Default: `WINDOWS_VM`, or `iis` |
-| `--runner=LIST` | Only these runners, comma or space separated: `7.2 8.0 8.1 8.2 8.3 8.4 8.5 8.6 7.2-x86 8.4-x86 7.2-dx 8.4-dx iis iis-x86` (default: all; on the VMs without IIS, all but `iis` and `iis-x86`) |
+| `--runner=LIST` | Only these runners, comma or space separated: `8.1 8.2 8.3 8.4 8.5 8.6 8.4-x86 8.4-dx iis iis-x86` (default: all; on the VMs without IIS, all but `iis` and `iis-x86`) |
 | `-f`, `--filter=NAME` | Passed to PHPUnit as `--filter` |
 | `--src=DIR` | Put this directory's `PHPFinder.php` and `Configuration.php` into the guest instead of `src/`, e.g. a revision exported with `git show <rev>:src/…`, to show a test failing on the code before a fix |
 | `--keep-vm` | Leave the VM running afterwards, to iterate with `PHPFINDER_WINDOWS_HOST=HOST PHPFINDER_WINDOWS_VM=VM PHPFINDER_WINDOWS_RUNNER=8.5 phpunit -c phpunit-windows.xml --filter …` |
@@ -162,7 +162,7 @@ runner; IIS's `php.ini` cannot change per request, so it skips there.
 With `DelayedExpansion` set to 1 under `HKLM` or `HKCU\Software\Microsoft\Command Processor`, `cmd.exe` expands
 `!NAME!` like `%NAME%`, even between double quotes, and drops a lone `!` (`/d` does not stop it; `/v:off` does, but PHP's
 `exec()` cannot pass it, and a `cmd.exe /v:off` inside `exec()`'s comes too late: the outer one has expanded the line
-already). The **`7.2-dx`** and **`8.4-dx`** runners are PHP 7.2 and 8.4 with it on: the relay sets it, in both hives,
+already). The **`8.4-dx`** runner is PHP 8.4 with it on: the relay sets it, in both hives,
 for each request, and deletes it afterwards (the VM's snapshot restores the registry anyway). Their `cmd.exe` turned
 `C:\pf\odd !OS!\php.exe` into `C:\pf\odd Windows_NT\php.exe` (PHP 8.3) through `exec()`, and ran the `where` of
 `C:\pf\fakewin\dx Windows_NT` for that of `C:\pf\fakewin\dx !OS!` through the tools' `cmd.exe`, until PHPFinder stopped
