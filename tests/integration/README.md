@@ -16,7 +16,7 @@ PHP CLIs, each placed where one of PHPFinder's search strategies looks. Every te
 ## Quick start
 
 ```bash
-composer test:integration                  # the day-to-day runner (PHP 8.5)
+composer test:integration                  # the day-to-day runner (PHP 8.6)
 tests/integration/docker/run.sh --matrix   # every runner version in docker/matrix.env
 composer test                              # unit suite, then this one
 ```
@@ -96,8 +96,8 @@ the PHP versions which **execute the library**:
 
 - **8.1**: the oldest supported, and the first PHP to deprecate `null` for internal string parameters, which
   `getBestPath()` without a version used to trigger.
-- **8.5**: the day-to-day default (`PHP_VERSION`).
-- **8.6**: the newest PHP `composer.json` allows, and the newest stable PHP.
+- **8.5**: the previous stable PHP.
+- **8.6**: the newest PHP `composer.json` allows, the newest stable PHP, and the day-to-day default (`PHP_VERSION`).
 
 The fixture versions (`DONOR_VERSIONS`: 8.2, 8.3, 8.4) are deliberately not runners: PHPFinder tries the
 generic name `php` first, so a runner of the same version would be found at `/usr/local/bin/php` before the

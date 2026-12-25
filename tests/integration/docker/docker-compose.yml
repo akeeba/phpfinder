@@ -30,7 +30,7 @@ services:
   php:
     # run.sh always sets PHP_VERSION (from matrix.env or --php). The fallback only keeps `docker compose`
     # commands which do not care about it (exec into a running stack, down) from refusing to parse.
-    image: "akeeba-e2e/php:${PHP_VERSION:-8.5}"
+    image: "akeeba-e2e/php:${PHP_VERSION:-8.6}"
     pull_policy: never
     labels: *e2e-labels
     # Not PHP-FPM: this container only needs to stay up while the suite execs into it. init reaps
